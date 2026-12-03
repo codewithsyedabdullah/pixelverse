@@ -1,6 +1,8 @@
 
 """SQLite persistence for PIXELVERSE simulation snapshots."""
 
+from __future__ import annotations
+
 import json
 import sqlite3
 from pathlib import Path
