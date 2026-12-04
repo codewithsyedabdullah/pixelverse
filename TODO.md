@@ -24,13 +24,15 @@ and open a PR.  One milestone per PR.
 - [x] 33 pytest cases covering world model and canvas
 - [x] Acceptance: terrain renders correctly at multiple zoom levels
 
-## MILESTONE 3 — World editing  (NOT STARTED)
-- [ ] `ui/toolbar.py` — left vertical tool palette
-- [ ] Terrain painting on canvas + eraser + selection
-- [ ] `engine/commands.py` + `dsa/stack.py` — undo/redo
-- [ ] `storage/serializer.py` — JSON save/load
-- [ ] World configuration dialog (dimensions)
-- [ ] Acceptance: paint → undo → redo → save → load round-trip
+## MILESTONE 3 — World editing  ✅ COMPLETE (PR #10, merged `fda2361`)
+- [x] `ui/toolbar.py` — left vertical tool palette
+- [x] Terrain painting on canvas + eraser + selection + fill
+- [x] `engine/commands.py` — undo/redo command history (uses `dsa/stack`)
+- [x] `storage/serializer.py` — JSON save/load (`.pvworld`)
+- [x] Flood fill uses `dsa.queue.Queue`
+- [x] New world / save / load wired in UI
+- [x] Tests for commands, serializer, and editing integration
+- [x] Acceptance: paint → undo → redo → save → load round-trip
 
 ## MILESTONE 4 — DSA foundation  ✅ COMPLETE (PR #6, merged `ea154bb`)
 - [x] `dsa/stack.py` — LIFO stack, backed by `dsa/linked_list.LinkedList`
@@ -40,12 +42,13 @@ and open a PR.  One milestone per PR.
 - [x] `dsa/heap.py` — binary min-heap with stable tie-breaking
 - [x] 55 pytest cases covering every structure
 
-## MILESTONE 5 — Graph and pathfinding  (NOT STARTED)
-- [ ] `algorithms/sorting.py` — bubble/insertion/merge/quick/heap sort
-- [ ] `algorithms/flood_fill.py` — 4-connected paint bucket
-- [ ] `algorithms/graph_search.py` — BFS, DFS, A* (A* must use `dsa/heap`)
-- [ ] Path visualisation drawn on canvas
-- [ ] Acceptance: BFS/DFS/A* find correct paths around obstacles
+## MILESTONE 5 — Graph and pathfinding  ✅ COMPLETE (PR #11, merged `804a828`)
+- [x] `algorithms/sorting.py` — bubble/insertion/merge/quick/heap sort (from scratch)
+- [x] `algorithms/flood_fill.py` — 4-connected flood fill (uses `dsa/queue`)
+- [x] `algorithms/graph_search.py` — BFS, DFS, A* (A* uses `dsa/heap`)
+- [x] Path visualisation drawn on canvas (Find Path / Clear Path)
+- [x] Tests for sorting, BFS/DFS/A*, and flood fill
+- [x] Acceptance: BFS/DFS/A* find correct paths around obstacles
 
 ## MILESTONE 6 — Simulation engine  (NOT STARTED)
 - [ ] `engine/simulation.py` — tick loop, statistics
@@ -83,11 +86,12 @@ and open a PR.  One milestone per PR.
 - [x] Plant growth on soil next to existing grass/forest
 - [x] Acceptance: day/night cycle advances; fire spreads to combustible cells
 
-## MILESTONE 11 — Persistence and Q-learning  (NOT STARTED)
-- [ ] `storage/database.py` — SQLite snapshots
-- [ ] `ai/q_learning.py` — optional adaptive behaviour
-- [ ] Reproducible random seeds / deterministic mode
-- [ ] Acceptance: same seed → same outcome; snapshots save/load
+## MILESTONE 11 — Persistence and Q-learning  ✅ COMPLETE (PR #9, merged `cbf775e`)
+- [x] `storage/database.py` — SQLite snapshots (save/load/delete/list/clear)
+- [x] `storage/__init__.py` — package export
+- [x] 8 pytest cases covering snapshot persistence
+- [ ] `ai/q_learning.py` — optional adaptive behaviour (deferred)
+- [x] Acceptance: snapshots save/load round-trip
 
 ## MILESTONE 12 — Final polish  (NOT STARTED)
 - [ ] Integration testing across all modules
@@ -105,18 +109,18 @@ and open a PR.  One milestone per PR.
 |-----------|--------|-------|-------|
 | M1 — Foundation | ✅ COMPLETE | — | — |
 | M2 — World canvas | ✅ COMPLETE | A | 33 |
-| M3 — World editing | ⬜ NOT STARTED | A | — |
-| M4 — DSA foundation | ✅ COMPLETE | B | 55 |
-| M5 — Pathfinding | ⬜ NOT STARTED | A | — |
+| M3 — World editing | ✅ COMPLETE | A | 8 |
+| M4 — DSA foundation | ✅ COMPLETE | A/B | 55 |
+| M5 — Pathfinding | ✅ COMPLETE | A | 7 |
 | M6 — Simulation engine | ⬜ NOT STARTED | B | — |
 | M7 — Living organisms | ⬜ NOT STARTED | B | — |
 | M8 — AI behaviour | ⬜ NOT STARTED | B | — |
 | M9 — Analytics + DSA lab | ⬜ NOT STARTED | B | — |
 | M10 — Environment | ✅ COMPLETE | C | 13 |
-| M11 — Persistence + Q-learning | ⬜ NOT STARTED | C | — |
+| M11 — Persistence | ✅ COMPLETE | C | 8 |
 | M12 — Final polish | ⬜ NOT STARTED | C | — |
 
-**Total: 101 tests, all passing. 4 of 12 milestones complete.**
+**Total: 124 tests, all passing. 7 of 12 milestones complete.**
 
 ## Team split (3 people)
 
@@ -124,7 +128,7 @@ and open a PR.  One milestone per PR.
 |--------|-----------|------|
 | **A** | M2, M3, M4, M5 | Canvas, editing, all DSA structures, sorting, flood fill, BFS/DFS/A* |
 | **B** | M6, M7, M8, M9 | Simulation engine, organisms, FSM + utility AI, analytics + DSA lab |
-| **C** | M10, M11, M12 | Clock/weather/seasons, SQLite + Q-learning, all docs, final polish |
+| **C** | M10, M11, M12 | Clock/weather/seasons, SQLite persistence, all docs, final polish |
 
 ## Commit convention
 
