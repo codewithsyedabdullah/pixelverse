@@ -70,6 +70,7 @@ class WorldCanvas(QGraphicsView):
     zoom_changed = Signal(float)
     grid_toggled = Signal(bool)
     cell_hovered = Signal(int, int)
+    cell_clicked = Signal(int, int)
 
     def __init__(self, world: World, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -179,13 +180,19 @@ class WorldCanvas(QGraphicsView):
 
     # ================================================================== pan
     def mousePressEvent(self, event) -> None:  # noqa: N802
-        """Start panning on middle-button or Space+LMB."""
+        """Start panning on middle-button or Space+LMB; emit clicks on left button."""
         if event.button() == Qt.MouseButton.MiddleButton:
             self._panning = True
             self._pan_start = event.pos()
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
             event.accept()
             return
+        if event.button() == Qt.MouseButton.LeftButton:
+            scene_pos = self.mapToScene(event.pos())
+            x = int(scene_pos.x() // self._tile_size)
+            y = int(scene_pos.y() // self._tile_size)
+            if self._world.in_bounds(x, y):
+                self.cell_clicked.emit(x, y)
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802
@@ -206,6 +213,9 @@ class WorldCanvas(QGraphicsView):
         y = int(scene_pos.y() // self._tile_size)
         if self._world.in_bounds(x, y):
             self.cell_hovered.emit(x, y)
+            # Drag-paint while left mouse button is held.
+            if event.buttons() & Qt.MouseButton.LeftButton:
+                self.cell_clicked.emit(x, y)
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802
