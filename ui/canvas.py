@@ -105,6 +105,9 @@ class WorldCanvas(QGraphicsView):
         self._panning = False
         self._pan_start = None
 
+        # Path overlay items
+        self._path_items = []
+
         # Build the grid.
         self._build_grid()
         self.set_grid_visible(True)
@@ -251,6 +254,31 @@ class WorldCanvas(QGraphicsView):
             if isinstance(item, _CellItem):
                 terrain = self._world.get(item.cell_x, item.cell_y)
                 item.setBrush(QBrush(QColor(TERRAIN_PROPERTIES[terrain]["color"])))
+
+    def clear_path(self) -> None:
+        for item in self._path_items:
+            self._scene.removeItem(item)
+        self._path_items = []
+
+    def set_path(self, path: list[tuple[int, int]]) -> None:
+        """Draw a path overlay (list of (x,y) cells)."""
+        self.clear_path()
+        pen = QPen(QColor(Palette.PATH_COLOR))
+        pen.setWidthF(self._tile_size * 0.35)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        # draw as small markers for clarity
+        for (x, y) in path:
+            r = self._scene.addRect(
+                x * self._tile_size + self._tile_size * 0.25,
+                y * self._tile_size + self._tile_size * 0.25,
+                self._tile_size * 0.5,
+                self._tile_size * 0.5,
+                QPen(QColor(Palette.PATH_COLOR)),
+                QBrush(QColor(Palette.PATH_COLOR)),
+            )
+            r.setOpacity(0.9)
+            self._path_items.append(r)
 
     # ================================================================== info
     def cell_at(self, pos_x: float, pos_y: float) -> Optional[tuple[int, int]]:

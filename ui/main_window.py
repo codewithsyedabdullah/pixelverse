@@ -31,6 +31,7 @@ from config import (
 from dsa.queue import Queue
 from engine.commands import CommandHistory, PaintCellCommand
 from engine.world import World
+from algorithms.graph_search import astar
 from storage.serializer import load_world, save_world
 from ui.canvas import WorldCanvas
 from ui.toolbar import ToolBar
@@ -252,6 +253,11 @@ class MainWindow(QMainWindow):
             self._load_world()
         elif action == "new":
             self._new_world()
+        elif action == "path":
+            self._find_demo_path()
+        elif action == "clearpath":
+            self.canvas.clear_path()
+            self.set_status("Path cleared")
 
     def _flood_fill(self, x: int, y: int, replacement: str) -> None:
         """4-connected flood fill using our Queue (DSA)."""
@@ -309,8 +315,31 @@ class MainWindow(QMainWindow):
         self._current_file = None
         self._history.clear()
         self.canvas.set_world(self._world)
+        self.canvas.clear_path()
         self.set_world_name(self._world_name)
         self.set_status("New world created")
+
+    def _find_demo_path(self) -> None:
+        """Find a path from top-left to bottom-right using A* (demo/acceptance)."""
+        start = (0, 0)
+        goal = (self._world.width - 1, self._world.height - 1)
+
+        def passable(x: int, y: int) -> bool:
+            t = self._world.get(x, y)
+            from config import TERRAIN_PROPERTIES
+            return bool(TERRAIN_PROPERTIES[t]["walkable"])
+
+        from config import TERRAIN_PROPERTIES
+        def cost(x: int, y: int) -> float:
+            return float(TERRAIN_PROPERTIES[self._world.get(x, y)]["movement_cost"])
+
+        path = astar(start, goal, passable, self._world.width, self._world.height, cost=cost)
+        if not path:
+            self.canvas.clear_path()
+            self.set_status("No path found")
+            return
+        self.canvas.set_path(path)
+        self.set_status(f"A* path found: {len(path)} cells")
 
     # ------------------------------------------------------------------ public API
     def set_world_name(self, name: str) -> None:
