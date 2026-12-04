@@ -69,8 +69,9 @@ class ToolBar(QFrame):
 
         layout.addSpacing(8)
         layout.addWidget(self._title("ACTIONS"))
-        for action in ("undo", "redo", "save", "load", "new"):
-            btn = self._make_button(action.capitalize())
+        for action in ("undo", "redo", "save", "load", "new", "path", "clearpath"):
+            label = "Find Path" if action == "path" else ("Clear Path" if action == "clearpath" else action.capitalize())
+            btn = self._make_button(label)
             btn.clicked.connect(lambda _=False, a=action: self.action_requested.emit(a))
             layout.addWidget(btn)
 
